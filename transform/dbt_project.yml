@@ -1,0 +1,32 @@
+name: travel_search
+version: "1.0.0"
+config-version: 2
+profile: travel_search
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  travel_search:
+    staging:
+      +schema: staging
+      +materialized: view
+      +access: protected
+    intermediate:
+      +schema: intermediate
+      +materialized: table
+      +access: protected
+      +group: data_platform
+    marts:
+      +materialized: table
+      +contract:
+        enforced: true
+      core:
+        +schema: core
+      analytics:
+        +schema: analytics
+      marketing:
+        +schema: marketing

@@ -1,0 +1,76 @@
+version: 2
+models:
+  - name: fct_events
+    description: Every valid app event, one row per event_id. Built incrementally by load time so late events land.
+    access: public
+    group: data_platform
+    config: {meta: {owner: data-platform}}
+    columns:
+      - {name: event_id, data_type: varchar, description: Event id., constraints: [{type: not_null}], tests: [unique]}
+      - {name: event_type, data_type: varchar, description: Event type.}
+      - {name: user_id, data_type: varchar, description: User who did it., tests: [not_null, {relationships: {arguments: {to: ref('dim_users'), field: user_id}}}]}
+      - {name: session_id, data_type: varchar, description: App session.}
+      - {name: platform, data_type: varchar, description: ios, android or web.}
+      - {name: event_ts, data_type: timestamp, description: Event time (UTC).}
+      - {name: event_date, data_type: date, description: Event date (UTC).}
+      - {name: app_version, data_type: varchar, description: App version (only sent by newer app releases).}
+      - {name: search_id, data_type: varchar, description: Search the event belongs to.}
+      - {name: hotel_id, data_type: varchar, description: Hotel for clicks and bookings.}
+      - {name: price_cents, data_type: bigint, description: Price in cents., tests: [non_negative]}
+      - {name: _loaded_at, data_type: timestamp, description: When the row was loaded.}
+  - name: fct_searches
+    description: One row per search with its outcome (clicked, booked, revenue).
+    access: public
+    group: analytics
+    config: {meta: {owner: analytics}}
+    columns:
+      - {name: search_id, data_type: varchar, description: Search id., constraints: [{type: not_null}], tests: [unique]}
+      - {name: user_id, data_type: varchar, description: User.}
+      - {name: platform, data_type: varchar, description: Platform.}
+      - {name: city, data_type: varchar, description: Destination searched.}
+      - {name: searched_at, data_type: timestamp, description: Search time.}
+      - {name: event_date, data_type: date, description: Search date.}
+      - {name: nights, data_type: integer, description: Nights requested.}
+      - {name: guests, data_type: integer, description: Guests.}
+      - {name: deal_clicks, data_type: bigint, description: Deals clicked from this search.}
+      - {name: first_click_at, data_type: timestamp, description: First deal click.}
+      - {name: bookings, data_type: bigint, description: Bookings from this search.}
+      - {name: revenue_cents, data_type: bigint, description: Booking value in cents., tests: [non_negative]}
+      - {name: clicked, data_type: boolean, description: At least one deal click.}
+      - {name: booked, data_type: boolean, description: At least one booking.}
+  - name: fct_bookings
+    description: One row per booking.
+    access: public
+    group: analytics
+    config: {meta: {owner: analytics}}
+    columns:
+      - {name: booking_id, data_type: varchar, description: Booking id., constraints: [{type: not_null}], tests: [unique]}
+      - {name: search_id, data_type: varchar, description: Search that led to the booking., tests: [{relationships: {arguments: {to: ref('fct_searches'), field: search_id}}}]}
+      - {name: user_id, data_type: varchar, description: User.}
+      - {name: hotel_id, data_type: varchar, description: Hotel booked., tests: [not_null, {relationships: {arguments: {to: ref('dim_hotels'), field: hotel_id}}}]}
+      - {name: platform, data_type: varchar, description: Platform.}
+      - {name: booked_at, data_type: timestamp, description: Booking time.}
+      - {name: booked_date, data_type: date, description: Booking date.}
+      - {name: price_cents, data_type: bigint, description: Price paid in cents., tests: [not_null, non_negative]}
+  - name: dim_users
+    description: Users without raw PII (email is hashed).
+    access: public
+    group: data_platform
+    config: {meta: {owner: data-platform}}
+    columns:
+      - {name: user_id, data_type: varchar, description: User id., constraints: [{type: not_null}], tests: [unique]}
+      - {name: email_hash, data_type: varchar, description: SHA-256 of the lower-cased email.}
+      - {name: country, data_type: varchar, description: Country code.}
+      - {name: signup_at, data_type: timestamp, description: Signup time.}
+      - {name: marketing_opt_in, data_type: boolean, description: Agreed to marketing.}
+  - name: dim_hotels
+    description: Hotel inventory.
+    access: public
+    group: data_platform
+    config: {meta: {owner: data-platform}}
+    columns:
+      - {name: hotel_id, data_type: varchar, description: Hotel id., constraints: [{type: not_null}], tests: [unique]}
+      - {name: hotel_name, data_type: varchar, description: Hotel name.}
+      - {name: city, data_type: varchar, description: City.}
+      - {name: star_rating, data_type: integer, description: Stars.}
+      - {name: base_price_cents, data_type: bigint, description: Base nightly price in cents.}

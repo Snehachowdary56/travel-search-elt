@@ -1,0 +1,17 @@
+travel_search:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('ELT_WAREHOUSE', '../data/warehouse.duckdb') }}"
+      threads: 4
+    # Production would point the same models at Snowflake (not run in this project):
+    # prod:
+    #   type: snowflake
+    #   account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+    #   user: "{{ env_var('SNOWFLAKE_USER') }}"
+    #   authenticator: externalbrowser
+    #   role: TRANSFORMER
+    #   warehouse: TRANSFORMING
+    #   database: ANALYTICS
+    #   schema: dbt

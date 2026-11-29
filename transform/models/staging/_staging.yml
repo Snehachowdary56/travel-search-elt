@@ -1,0 +1,38 @@
+version: 2
+models:
+  - name: stg_events
+    description: One row per app event, deduplicated on event_id.
+    config: {meta: {owner: data-platform}}
+    columns:
+      - name: event_id
+        description: Unique event id from the client.
+        tests: [unique, not_null]
+      - name: event_type
+        description: search, results_view, deal_click or booking.
+        tests:
+          - accepted_values: {arguments: {values: [search, results_view, deal_click, booking]}}
+      - name: platform
+        description: ios, android or web.
+        tests:
+          - accepted_values: {arguments: {values: [ios, android, web]}}
+      - name: event_ts
+        description: When the event happened (UTC).
+        tests: [not_null]
+      - name: price_cents
+        description: Price shown or paid, in cents.
+        tests: [non_negative]
+  - name: stg_users
+    description: App users. Contains PII (email) and is only exposed through protected marketing models.
+    config: {meta: {owner: data-platform, contains_pii: true}}
+    columns:
+      - name: user_id
+        tests: [unique, not_null]
+      - name: email
+        description: User email address.
+        meta: {pii: true}
+  - name: stg_hotels
+    description: Hotel inventory.
+    config: {meta: {owner: data-platform}}
+    columns:
+      - name: hotel_id
+        tests: [unique, not_null]

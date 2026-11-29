@@ -1,0 +1,4 @@
+# Airflow is installed with its official constraints file (see CI); these are the rest.
+dbt-duckdb>=1.9
+duckdb>=1.1
+pytest>=8

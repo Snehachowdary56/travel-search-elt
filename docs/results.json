@@ -1,0 +1,106 @@
+{
+  "answer_key": {
+    "valid_unique": 1050006,
+    "duplicates": 5294,
+    "malformed": 1050,
+    "late": 10636,
+    "files": 169,
+    "searches": 362477,
+    "bookings": 34930,
+    "booking_revenue_cents": 793604294,
+    "users": 20000,
+    "hotels": 600,
+    "days": 7
+  },
+  "generate_seconds": 21.7,
+  "run": {
+    "load_events": {
+      "files": 169,
+      "rows_loaded": 1055300,
+      "rows_rejected": 1050,
+      "seconds": 12.0
+    },
+    "load_users": {
+      "rows_synced": 20000,
+      "cursor": "2026-11-20T00:00:00.000Z",
+      "incremental": false
+    },
+    "load_hotels": {
+      "rows": 600,
+      "pages": 6,
+      "api_requests": 7
+    },
+    "dbt_full": {
+      "seconds": 12.2,
+      "PASS": 47,
+      "WARN": 0,
+      "ERROR": 0,
+      "SKIP": 0,
+      "NO-OP": 2,
+      "REUSED": 0,
+      "TOTAL": 49
+    },
+    "freshness": {
+      "seconds": 3.4
+    },
+    "governance": {
+      "models": 12,
+      "marts": 8,
+      "tests": 35,
+      "problems": []
+    },
+    "sync_1": {
+      "audience": 5769,
+      "inserted": 5769,
+      "updated": 0,
+      "deleted": 0,
+      "batches": 12
+    },
+    "next_hour": {
+      "new": 20000,
+      "late": 300,
+      "duplicates": 50,
+      "users_changed": 500
+    },
+    "load_events_2": {
+      "files": 1,
+      "rows_loaded": 20350,
+      "rows_rejected": 0
+    },
+    "load_users_2": {
+      "rows_synced": 500,
+      "cursor": "2026-11-28T01:00:00.000Z",
+      "incremental": true
+    },
+    "dbt_incremental": {
+      "seconds": 9.9,
+      "PASS": 47,
+      "WARN": 0,
+      "ERROR": 0,
+      "SKIP": 0,
+      "NO-OP": 2,
+      "REUSED": 0,
+      "TOTAL": 49
+    },
+    "sync_2": {
+      "audience": 5964,
+      "inserted": 345,
+      "updated": 4270,
+      "deleted": 150,
+      "batches": 11
+    },
+    "rerun_load": {
+      "files": 0,
+      "rows_loaded": 0,
+      "rows_rejected": 0
+    },
+    "crm_contacts": 5964
+  },
+  "warehouse": {
+    "events_unique": 1070306,
+    "raw_rows": 1075650,
+    "searches": 382777,
+    "bookings": 34930,
+    "revenue": 7936042.94
+  }
+}

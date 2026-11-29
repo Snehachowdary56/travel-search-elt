@@ -1,0 +1,8 @@
+version: 2
+groups:
+  - name: data_platform
+    owner: {name: Data Platform, email: data-platform@example.com}
+  - name: analytics
+    owner: {name: Analytics, email: analytics@example.com}
+  - name: marketing
+    owner: {name: Growth Marketing, email: growth@example.com}

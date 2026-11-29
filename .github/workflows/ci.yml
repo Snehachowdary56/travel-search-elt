@@ -1,0 +1,27 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    env:
+      AIRFLOW_HOME: /tmp/airflow
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - name: Install Airflow (with constraints), dbt and test tools
+        run: |
+          pip install "apache-airflow==3.1.3" --constraint https://raw.githubusercontent.com/apache/airflow/constraints-3.1.3/constraints-3.13.txt
+          pip install -r requirements.txt
+      - name: Unit and integration tests (generate data, load, dbt build, governance, reverse ETL)
+        run: pytest -q
+      - name: Run the Airflow DAG end to end
+        env:
+          ELT_DAYS: "2"
+          ELT_EVENTS_PER_DAY: "5000"
+          AIRFLOW__CORE__DAGS_FOLDER: ${{ github.workspace }}/dags
+        run: |
+          python -m elt.generate > /dev/null
+          airflow db migrate
+          airflow dags test travel_search_elt 2026-11-28

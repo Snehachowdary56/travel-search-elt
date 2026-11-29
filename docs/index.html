@@ -1,0 +1,47 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Travel search ELT pipeline: Airflow, dbt, data quality and reverse ETL</title><style>
+body{margin:0;font-family:system-ui,'Segoe UI',Arial,sans-serif;color:#1a1f2b;line-height:1.5}
+header{background:#14324f;color:#fff;padding:28px 6vw}header h1{margin:0 0 6px;font-size:28px}header p{margin:0;opacity:.9;max-width:900px}
+main{padding:20px 6vw 40px;max-width:1150px}h2{color:#14324f;margin-top:34px}a{color:#14324f}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}.kpi{background:#f2f5f9;border-radius:8px;padding:12px 14px}
+.kpi b{display:block;font-size:24px;color:#14324f}.kpi span{font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0 18px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e3e7ee}th{background:#f2f5f9}
+pre{background:#f2f5f9;padding:12px;border-radius:8px;overflow:auto;font-size:13px}
+.bar{display:grid;grid-template-columns:110px 1fr 90px;align-items:center;gap:8px;margin:4px 0;font-size:14px}
+.bar i{display:block;height:14px;background:#2f6db5;border-radius:3px}.bar b{font-weight:600;text-align:right}
+footer{padding:20px 6vw;color:#555;font-size:13px}</style></head><body>
+<header><h1>Travel search ELT pipeline</h1><p>Event logs, an app database and a partner API loaded into a DuckDB warehouse,
+modelled and tested with dbt, orchestrated by Airflow, checked for governance, and synced back to a CRM with reverse ETL.
+All data is generated sample data.</p></header><main>
+<h2>Latest run</h2><div class="kpis">
+<div class="kpi"><b>1,055,300</b><span>raw event rows loaded from 169 hourly files in 12.0 s</span></div>
+<div class="kpi"><b>5,294</b><span>duplicate events removed (client retries)</span></div>
+<div class="kpi"><b>1,050</b><span>invalid rows quarantined with a reason</span></div>
+<div class="kpi"><b>1,070,306</b><span>unique events in the warehouse after the incremental hour</span></div>
+<div class="kpi"><b>47</b><span>dbt models and tests passed, 0 failed</span></div>
+<div class="kpi"><b>12.2 s</b><span>full dbt build; 9.9 s incremental</span></div>
+<div class="kpi"><b>0</b><span>governance problems across 12 models</span></div>
+<div class="kpi"><b>5,769</b><span>contacts synced to the CRM; next run sent only 4,765 changes</span></div>
+</div>
+<h2>Pipeline</h2><pre>
+event logs (hourly JSONL) ──► load_events ─┐   new files only (load ledger), schema drift by name, bad rows quarantined
+app database (users)      ──► load_users  ─┤   incremental by updated_at cursor, upsert by user_id
+partner hotel API         ──► load_hotels ─┘   paginated, retries with backoff on 5xx
+                                  │
+                       dbt source freshness ─► dbt build (staging ─► intermediate ─► core / analytics / marketing marts, 35 tests)
+                                  │
+                       governance check (owners, contracts, PII, keys) + LookML column check
+                                  │
+                       reverse ETL: marketing audience ─► CRM API (inserts, updates, deletes only)
+</pre>
+<h2>Data quality</h2>
+<p>Invalid rows never stop the load; they go to <code>raw.event_errors</code> with a reason:</p><table><thead><tr><th>reason</th><th>rows</th></tr></thead><tbody><tr><td>missing user_id</td><td>359</td></tr><tr><td>negative price</td><td>353</td></tr><tr><td>invalid event_ts</td><td>338</td></tr></tbody></table>
+<p>The next hour then arrived with 20,000 new events, 300 late events from earlier days and
+50 retried duplicates. The incremental model picked up the late events (it filters on load time, not event time)
+and the duplicates did not double count. Re-running the load straight after found 0 new rows.</p>
+<h2>Search funnel (from analytics.search_funnel_daily)</h2><table><thead><tr><th>date</th><th>searches</th><th>clicks</th><th>bookings</th><th>click_rate</th><th>booking_rate</th></tr></thead><tbody><tr><td>2026-11-21</td><td>51826</td><td>31020</td><td>4983</td><td>59.9%</td><td>9.31%</td></tr><tr><td>2026-11-22</td><td>52238</td><td>31323</td><td>5006</td><td>60.0%</td><td>9.25%</td></tr><tr><td>2026-11-23</td><td>51728</td><td>30868</td><td>4885</td><td>59.7%</td><td>9.20%</td></tr><tr><td>2026-11-24</td><td>52055</td><td>31270</td><td>5124</td><td>60.1%</td><td>9.55%</td></tr><tr><td>2026-11-25</td><td>52444</td><td>31521</td><td>5070</td><td>60.1%</td><td>9.39%</td></tr><tr><td>2026-11-26</td><td>52098</td><td>31392</td><td>4960</td><td>60.3%</td><td>9.25%</td></tr><tr><td>2026-11-27</td><td>50388</td><td>30198</td><td>4902</td><td>59.9%</td><td>9.44%</td></tr><tr><td>2026-11-28</td><td>20000</td><td>0</td><td>0</td><td>0.0%</td><td>0.00%</td></tr></tbody></table>
+<h2>Bookings by city (top 8)</h2><div class="bar"><span>Tokyo</span><i style="width:100.0%"></i><b>2,383</b></div><div class="bar"><span>Vancouver</span><i style="width:99.8%"></i><b>2,379</b></div><div class="bar"><span>Cancun</span><i style="width:99.7%"></i><b>2,376</b></div><div class="bar"><span>Calgary</span><i style="width:99.4%"></i><b>2,369</b></div><div class="bar"><span>Toronto</span><i style="width:99.2%"></i><b>2,364</b></div><div class="bar"><span>Las Vegas</span><i style="width:98.9%"></i><b>2,357</b></div><div class="bar"><span>Seattle</span><i style="width:98.2%"></i><b>2,341</b></div><div class="bar"><span>Orlando</span><i style="width:97.4%"></i><b>2,320</b></div>
+<h2>Data catalog and governance</h2>
+<p>Every model has an owner and a description; marts have enforced contracts and a tested key; PII (email) lives only in protected marketing models.</p>
+<table><thead><tr><th>model</th><th>schema</th><th>owner</th><th>access</th><th>contract</th><th>pii</th><th>columns</th></tr></thead><tbody><tr><td>city_demand</td><td>analytics</td><td>analytics</td><td>public</td><td>True</td><td>False</td><td>5</td></tr><tr><td>search_funnel_daily</td><td>analytics</td><td>analytics</td><td>public</td><td>True</td><td>False</td><td>9</td></tr><tr><td>dim_hotels</td><td>core</td><td>data-platform</td><td>public</td><td>True</td><td>False</td><td>5</td></tr><tr><td>dim_users</td><td>core</td><td>data-platform</td><td>public</td><td>True</td><td>False</td><td>5</td></tr><tr><td>fct_bookings</td><td>core</td><td>analytics</td><td>public</td><td>True</td><td>False</td><td>8</td></tr><tr><td>fct_events</td><td>core</td><td>data-platform</td><td>public</td><td>True</td><td>False</td><td>12</td></tr><tr><td>fct_searches</td><td>core</td><td>analytics</td><td>public</td><td>True</td><td>False</td><td>14</td></tr><tr><td>int_search_outcomes</td><td>intermediate</td><td>data-platform</td><td>protected</td><td>False</td><td>False</td><td>1</td></tr><tr><td>marketing_audience</td><td>marketing</td><td>growth-marketing</td><td>protected</td><td>True</td><td>True</td><td>7</td></tr><tr><td>stg_events</td><td>staging</td><td>data-platform</td><td>protected</td><td>False</td><td>False</td><td>5</td></tr><tr><td>stg_hotels</td><td>staging</td><td>data-platform</td><td>protected</td><td>False</td><td>False</td><td>1</td></tr><tr><td>stg_users</td><td>staging</td><td>data-platform</td><td>protected</td><td>False</td><td>True</td><td>2</td></tr></tbody></table>
+</main><footer>Built by Gunturu Sneha · <a href="https://github.com/Snehachowdary56/travel-search-elt">Code on GitHub</a> · Sample data only.</footer></body></html>

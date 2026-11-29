@@ -1,0 +1,14 @@
+version: 2
+exposures:
+  - name: search_funnel_dashboard
+    type: dashboard
+    maturity: medium
+    description: Looker dashboard built on the LookML views in /lookml.
+    depends_on: [ref('search_funnel_daily'), ref('city_demand')]
+    owner: {name: Analytics, email: analytics@example.com}
+  - name: crm_abandoned_search_sync
+    type: application
+    maturity: medium
+    description: Reverse ETL sync (Hightouch-style) of the abandoned search audience to the CRM.
+    depends_on: [ref('marketing_audience')]
+    owner: {name: Growth Marketing, email: growth@example.com}

@@ -1,0 +1,30 @@
+version: 2
+models:
+  - name: search_funnel_daily
+    description: Daily search funnel by platform (search, click, booking) for the Looker dashboard.
+    data_tests:
+      - unique_combination: {arguments: {columns: [event_date, platform]}}
+    access: public
+    group: analytics
+    config: {meta: {owner: analytics}}
+    columns:
+      - {name: event_date, data_type: date, description: Date., constraints: [{type: not_null}]}
+      - {name: platform, data_type: varchar, description: Platform.}
+      - {name: searches, data_type: bigint, description: Searches.}
+      - {name: searches_with_click, data_type: bigint, description: Searches with at least one deal click.}
+      - {name: searches_with_booking, data_type: bigint, description: Searches with at least one booking.}
+      - {name: bookings, data_type: bigint, description: Bookings.}
+      - {name: revenue_cents, data_type: bigint, description: Booking value in cents.}
+      - {name: click_rate, data_type: double, description: Share of searches with a click.}
+      - {name: booking_rate, data_type: double, description: Share of searches with a booking.}
+  - name: city_demand
+    description: Searches, bookings and revenue by destination city.
+    access: public
+    group: analytics
+    config: {meta: {owner: analytics}}
+    columns:
+      - {name: city, data_type: varchar, description: City., constraints: [{type: not_null}], tests: [unique]}
+      - {name: searches, data_type: bigint, description: Searches.}
+      - {name: bookings, data_type: bigint, description: Bookings.}
+      - {name: revenue_cents, data_type: bigint, description: Booking value in cents.}
+      - {name: avg_nights, data_type: double, description: Average nights searched.}

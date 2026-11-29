@@ -1,0 +1,19 @@
+version: 2
+sources:
+  - name: raw
+    schema: raw
+    loaded_at_field: _loaded_at
+    freshness:
+      warn_after: {count: 12, period: hour}
+      error_after: {count: 24, period: hour}
+    tables:
+      - name: events
+        description: App events from the event logging platform, landed unchanged (duplicates included).
+        columns:
+          - name: event_id
+            tests: [not_null]
+      - name: app_users
+        description: Users table copied incrementally from the app database.
+        freshness: null
+      - name: hotels
+        description: Hotel inventory from the partner API (full refresh each run).

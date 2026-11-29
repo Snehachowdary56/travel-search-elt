@@ -1,0 +1,8 @@
+version: 2
+models:
+  - name: int_search_outcomes
+    description: One row per search joined to its deal clicks and bookings.
+    config: {meta: {owner: data-platform}}
+    columns:
+      - name: search_id
+        tests: [unique, not_null]

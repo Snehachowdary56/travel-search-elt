@@ -1,0 +1,18 @@
+version: 2
+models:
+  - name: marketing_audience
+    description: Opted-in users who searched in the last 3 days without booking. Synced to the CRM by reverse ETL.
+    access: protected
+    group: marketing
+    config: {meta: {owner: growth-marketing, contains_pii: true}}
+    columns:
+      - {name: external_id, data_type: varchar, description: User id used as the CRM key., constraints: [{type: not_null}], tests: [unique]}
+      - {name: email, data_type: varchar, description: Email for the CRM., meta: {pii: true}}
+      - {name: top_city, data_type: varchar, description: Most searched city.}
+      - {name: searches_last_3d, data_type: bigint, description: Searches in the last 3 days.}
+      - {name: last_search_date, data_type: date, description: Last search date.}
+      - {name: lifetime_bookings, data_type: bigint, description: All bookings by this user.}
+      - name: segment
+        data_type: varchar
+        description: returning_booker or new_prospect.
+        tests: [{accepted_values: {arguments: {values: [returning_booker, new_prospect]}}}]
